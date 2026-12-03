@@ -1,0 +1,593 @@
+/* =========================================================
+   Envelope + Draggable Business Card
+   ========================================================= */
+.section-envelope {
+  display: flex;
+  justify-content: center;
+  padding-block: clamp(16px, 3vw, 32px);
+
+  --env-w: min(86vw, 600px); /* envelope size: change this to resize everything */
+  --card-navy: #14325f;
+  --env-ease: var(--bounce, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+
+.envelope-layout {
+  width: min(100%, 1040px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* =========================================================
+   Stage (invisible play area the card can roam in)
+   ========================================================= */
+.envelope-stage {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(var(--env-w) * 0.65 + 56px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 36px;
+  transition: height 0.55s var(--env-ease);
+}
+
+.envelope-stage.is-open {
+  height: calc(var(--env-w) * 1.18 + 48px);
+}
+
+/* Decor */
+.env-doodle {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.75;
+  animation: env-float 3.4s ease-in-out infinite;
+}
+
+.env-doodle-a { top: 8%; left: 10%; color: var(--orange); font-size: 1.5rem; }
+.env-doodle-b { top: 12%; right: 12%; color: var(--pink); font-size: 1.45rem; animation-delay: 0.9s; }
+.env-doodle-c { top: 42%; left: 5%; color: var(--blue); font-size: 1.35rem; animation-delay: 1.6s; }
+
+@keyframes env-float {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-8px) rotate(8deg); }
+}
+
+.env-confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0.85;
+  transform: rotate(var(--rot, 12deg));
+}
+
+.env-confetti-a { top: 16%; left: 24%; background: var(--card-navy); --rot: 18deg; }
+.env-confetti-b { top: 12%; right: 26%; width: 14px; height: 6px; background: var(--red); --rot: -24deg; }
+.env-confetti-c { top: 34%; right: 8%; background: #9fd4ff; --rot: 30deg; }
+.env-confetti-d { top: 28%; left: 8%; width: 14px; height: 6px; background: var(--gold); --rot: -12deg; }
+
+/* =========================================================
+   Envelope (body-sized box, tilted as a whole)
+   ========================================================= */
+.envelope-box {
+  position: relative;
+  z-index: 1;
+  width: var(--env-w);
+  aspect-ratio: 845 / 535;
+  opacity: 0;
+  transform: translateY(var(--lift, 0px)) rotate(var(--env-tilt, 0deg));
+  transition: transform 0.35s var(--env-ease), opacity 0.4s ease;
+}
+
+.section-envelope.is-inview .envelope-box:not(.is-open) {
+  opacity: 1;
+  animation:
+    env-scroll-in 0.82s var(--env-ease) both,
+    env-idle-bob 3.6s ease-in-out 0.85s infinite;
+}
+
+.envelope-box:not(.is-open):hover {
+  animation-play-state: paused;
+  --lift: -10px;
+}
+
+.section-envelope.is-inview .envelope-box.is-open {
+  opacity: 1;
+  animation: env-open-pop 0.62s var(--env-ease) both;
+}
+
+.section-envelope:not(.is-inview) .env-doodle,
+.section-envelope:not(.is-inview) .env-confetti,
+.section-envelope:not(.is-inview) .envelope-hint {
+  opacity: 0;
+  scale: 0.72;
+}
+
+.section-envelope.is-inview .env-doodle {
+  animation:
+    env-scatter-in 0.6s var(--env-ease) 0.2s backwards,
+    env-float 3.4s ease-in-out 0.8s infinite;
+}
+
+.section-envelope.is-inview .env-confetti {
+  animation: env-scatter-in 0.62s var(--env-ease) 0.25s backwards;
+}
+
+.section-envelope.is-inview .envelope-hint {
+  animation: env-scatter-in 0.55s var(--env-ease) 0.32s backwards;
+}
+
+@keyframes env-scroll-in {
+  0% {
+    opacity: 0;
+    translate: 0 56px;
+    scale: 0.86;
+  }
+  70% {
+    opacity: 1;
+    translate: 0 -8px;
+    scale: 1.03;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes env-scatter-in {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+    translate: 0 18px;
+  }
+  100% {
+    opacity: 0.85;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes env-idle-bob {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@keyframes env-open-pop {
+  0% {
+    transform: translateY(0) rotate(var(--env-tilt, 0deg)) scale(0.98);
+  }
+  45% {
+    transform: translateY(-10px) rotate(calc(var(--env-tilt, 0deg) + 2deg)) scale(1.03);
+  }
+  100% {
+    transform: translateY(0) rotate(var(--env-tilt, 0deg)) scale(1);
+  }
+}
+
+.envelope-box.is-open .envelope-shadow {
+  transform: scale(1.06);
+  opacity: 0.78;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.envelope-shadow {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -20px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(40, 5, 10, 0.32), transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.envelope-back,
+.envelope-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.envelope-back {
+  z-index: 1;
+  filter: drop-shadow(0 4px 6px rgba(60, 8, 14, 0.22));
+}
+
+.envelope-front {
+  z-index: 3;
+}
+
+/* =========================================================
+   Flap (3D hinge along the top edge)
+   ========================================================= */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 58.88%;
+  z-index: 4; /* over the card while closed */
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateX(0deg);
+  pointer-events: none;
+  transition:
+    transform 0.52s cubic-bezier(0.34, 1.32, 0.64, 1) 0.24s,
+    z-index 0s linear 0.24s;
+}
+
+.envelope-box.is-open .envelope-flap {
+  z-index: 1; /* behind the card once open */
+  transform: perspective(1400px) rotateX(180deg);
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.32, 0.64, 1) 0s,
+    z-index 0s linear 0.16s;
+}
+
+.flap-face {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flap-inner {
+  transform: rotateX(180deg);
+}
+
+.flap-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 5px 4px rgba(60, 8, 14, 0.35));
+}
+
+/* Clickable triangles (so only the flap shape responds) */
+.flap-hit {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.flap-hit-outer {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.flap-hit-inner {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* =========================================================
+   Pocket click target + labels + seal
+   ========================================================= */
+.envelope-pocket-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* When open, leave the V-opening free so the card stays clickable */
+.envelope-box.is-open .envelope-pocket-hit {
+  clip-path: polygon(0 0, 39% 38.4%, 61% 38.4%, 100% 0, 100% 100%, 0 100%);
+}
+
+.envelope-pocket-hit:focus-visible {
+  outline: 3px dashed var(--gold);
+  outline-offset: 4px;
+}
+
+/* Stamp image on the flap tip (static, no background circle) */
+.envelope-seal {
+  position: absolute;
+  left: 50%;
+  top: 58.9%;
+  z-index: 5;
+  display: block;
+  width: 14.5%;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.25s ease;
+}
+
+.envelope-seal.is-hidden {
+  opacity: 0;
+}
+
+.envelope-open-pill,
+.card-hint {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font: 700 0.72rem/1.2 'Pixelify Sans', monospace;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.envelope-open-pill {
+  top: 71%;
+  transform: translateX(-50%);
+  animation: pill-invite 2.2s ease-in-out infinite;
+}
+
+@keyframes pill-invite {
+  0%, 100% {
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-3px) scale(1.05);
+  }
+}
+
+.card-hint {
+  top: calc(-22% - 40px);
+  transform: translateX(-50%);
+  animation: hint-bob 1.6s ease-in-out infinite;
+}
+
+.envelope-open-pill.is-hidden,
+.card-hint.is-hidden {
+  opacity: 0;
+}
+
+@keyframes hint-bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -6px); }
+}
+
+/* Drop-zone feedback while dragging over the envelope */
+.env-drop-ring {
+  position: absolute;
+  inset: -12px;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border: 3px dashed var(--gold);
+  border-radius: 20px;
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.25s var(--env-ease);
+}
+
+.env-drop-ring span {
+  position: relative;
+  bottom: -14px;
+  padding: 3px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font: 700 0.7rem/1.2 'Pixelify Sans', monospace;
+  letter-spacing: 0.06em;
+}
+
+.envelope-box.is-droptarget .env-drop-ring {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* =========================================================
+   Business card
+   ========================================================= */
+.envelope-card {
+  position: absolute;
+  left: 16.5%;
+  top: -22%;
+  width: 67%;
+  aspect-ratio: 16 / 9;
+  z-index: 2; /* between back wall (1) and front pocket (3) */
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
+  transition: transform 0.55s var(--env-ease);
+}
+
+.envelope-card.is-elevated {
+  z-index: 20; /* in front of everything once it's out */
+}
+
+.envelope-card.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.envelope-card.is-closed {
+  pointer-events: none;
+}
+
+/* Sinks fully inside while the envelope is closed */
+.card-tuck {
+  position: absolute;
+  inset: 0;
+  transform: translateY(0);
+  transition: transform 0.55s var(--env-ease) 0.3s; /* waits for the flap to open */
+}
+
+.envelope-card.is-closed .card-tuck {
+  transform: translateY(46%);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0s; /* drops before the flap closes */
+}
+
+.card-lift {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  transform: translateY(var(--ty, 0px)) scale(var(--s, 1)) rotate(var(--r, 0deg));
+  transition: transform 0.35s var(--env-ease);
+  will-change: transform;
+}
+
+.envelope-card.is-dragging .card-lift {
+  transition: transform 0.12s ease-out;
+}
+
+/* Gentle peek-up when hovering the resting card */
+.envelope-card.is-inside:not(.is-closed):not(.is-dragging):hover .card-lift {
+  --ty: -8px;
+}
+
+.envelope-card:focus-visible .card-lift {
+  outline: 3px dashed var(--ink);
+  outline-offset: 6px;
+  border-radius: 16px;
+}
+
+/* Shadow lives outside the flipping part so it never mirrors */
+.card-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  box-shadow:
+    0 2px 4px rgba(60, 8, 14, 0.25),
+    0 6px 12px rgba(60, 8, 14, 0.18);
+  transition: box-shadow 0.3s ease;
+}
+
+.envelope-card.is-out .card-shadow {
+  box-shadow:
+    0 3px 6px rgba(60, 8, 14, 0.25),
+    0 14px 26px rgba(60, 8, 14, 0.25);
+}
+
+.envelope-card.is-out.is-dragging .card-shadow {
+  box-shadow:
+    0 8px 14px rgba(60, 8, 14, 0.3),
+    0 28px 44px rgba(60, 8, 14, 0.35);
+}
+
+.card-3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--env-ease);
+}
+
+.card-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 3px solid #fffaf0; /* card-stock edge */
+  border-radius: 14px;
+  background: #fffaf0;
+  box-shadow: 0 0 0 1px rgba(90, 20, 25, 0.28);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-back-face {
+  transform: rotateY(180deg);
+}
+
+.card-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Paper grain */
+.card-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Glossy highlight that follows the pointer */
+.card-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--mx, 30%) var(--my, 20%),
+    rgba(255, 255, 255, 0.4),
+    rgba(255, 255, 255, 0) 55%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.envelope-card:hover .card-sheen,
+.envelope-card.is-dragging .card-sheen {
+  opacity: 1;
+}
+
+/* =========================================================
+   Hint line
+   ========================================================= */
+.envelope-hint {
+  margin: 0;
+  color: var(--red);
+  font: 700 1.05rem/1.2 'Gaegu', cursive;
+  text-align: center;
+}
+
+/* =========================================================
+   Reduced motion
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .env-doodle,
+  .env-confetti,
+  .envelope-hint,
+  .envelope-box,
+  .card-hint {
+    animation: none !important;
+    opacity: 1 !important;
+    scale: 1 !important;
+    translate: none !important;
+  }
+
+  .envelope-box,
+  .envelope-flap,
+  .envelope-card,
+  .card-tuck,
+  .card-lift,
+  .card-3d,
+  .card-shadow,
+  .env-drop-ring {
+    transition: none;
+  }
+}
